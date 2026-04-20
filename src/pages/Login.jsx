@@ -18,10 +18,31 @@ function Login({ onNavigate }) {
         }))
     }
 
-    const handleSubmit = (e) => {
+     const handleSubmit = async (e) => {
         e.preventDefault()
-        // TODO implement login logic here....
-        // TODO validate user credentials and get token from server
+
+        if (!formData.email || !formData.password) {
+            alert('Please enter both email and password.')
+            return
+        }
+
+        try {
+            const response = await axios.post('http://spa-bi-rhoss.test/api/login', {
+                email: formData.email,
+                password: formData.password
+            })
+
+            const token = response?.data?.token
+            if (!token) {
+                throw new Error('Login failed. Please check your credentials.')
+            }
+
+            localStorage.setItem('token', token)
+            navigate('/', { replace: true })
+        } catch (error) {
+            const message = error?.response?.data?.message || error?.message || 'Unable to sign in. Please try again.'
+            alert(message)
+        }
     }
 
     useEffect(() => {
